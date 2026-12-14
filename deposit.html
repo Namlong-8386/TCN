@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nạp tiền — TOOL Công Nghệ (TCN)</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <header class="topbar" id="app-navbar"></header>
+
+  <main class="container">
+    <div class="content-heading">
+      <div><span class="eyebrow">NẠP TIỀN VÀO VÍ</span><h1>Nạp tiền</h1><p>Chuyển khoản nhanh bằng VietQR, miễn phí giao dịch.</p></div>
+      <span class="heading-mark">02 <i>/ 05</i></span>
+    </div>
+    <div class="steps" aria-label="Tiến trình nạp tiền">
+      <div class="step-item active"><span class="step-num">1</span><span>Chọn số tiền</span></div>
+      <div class="step-line"></div>
+      <div class="step-item"><span class="step-num">2</span><span>Thanh toán VietQR</span></div>
+      <div class="step-line"></div>
+      <div class="step-item"><span class="step-num">3</span><span>Xác nhận &amp; Cộng ví</span></div>
+    </div>
+    <div class="notice-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/></svg>
+      <span>Mỗi đơn nạp tiền có hiệu lực trong <strong>30 phút</strong>. Sau thời hạn này, vui lòng tạo đơn mới để thanh toán.</span>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Tạo lệnh nạp tiền</h2>
+          <span class="tag ok">Bank 24/7</span>
+        </div>
+
+        <form id="deposit-form" novalidate>
+          <div class="form-group">
+            <label class="form-label">Phương thức thanh toán</label>
+            <div class="method-grid">
+              <div class="method-card active">
+                <div class="method-ic">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/></svg>
+                </div>
+                <div>
+                  <div class="method-name">Ngân hàng (Bank)</div>
+                  <div class="method-sub">MBBank · VietQR 0đ phí</div>
+                </div>
+              </div>
+              <div class="method-card disabled" title="Đang phát triển">
+                <div class="method-ic" style="color:var(--muted)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                </div>
+                <div>
+                  <div class="method-name">Ví điện tử / Thẻ</div>
+                  <div class="method-sub">Sắp hỗ trợ</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Chọn nhanh mệnh giá</label>
+            <div class="amount-chips" id="chips">
+              <button type="button" class="chip" data-amt="50000">50.000đ</button>
+              <button type="button" class="chip active" data-amt="100000">100.000đ</button>
+              <button type="button" class="chip" data-amt="250000">250.000đ</button>
+              <button type="button" class="chip" data-amt="500000">500.000đ</button>
+              <button type="button" class="chip" data-amt="1000000">1.000.000đ</button>
+              <button type="button" class="chip" data-amt="2500000">2.500.000đ</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="amount-input">Hoặc nhập số tiền (VNĐ)</label>
+            <div class="input-icon-wrap">
+              <svg class="ic-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2 5 1.5 5 4a2.5 2.5 0 0 1-5 0"/><path d="M12 6v12"/></svg>
+              <input class="input" id="amount-input" type="number" min="10000" step="1000" value="100000" required>
+            </div>
+            <div id="amt-err" style="display:none;margin-top:5px;font-size:12px;color:var(--coral);font-weight:600"></div>
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-row"><span>Số tiền nạp</span><strong id="sum-amt">100.000 đ</strong></div>
+            <div class="summary-row"><span>Phí giao dịch</span><strong style="color:var(--ok)">Miễn phí (0 đ)</strong></div>
+            <div class="summary-row total"><span>Tổng thực nhận</span><strong id="sum-total">100.000 đ</strong></div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="submit-btn" style="width:100%">
+            Tạo mã QR &amp; Thanh toán Bank →
+          </button>
+        </form>
+      </section>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <section class="card">
+          <div class="section-head">
+            <h2 class="section-title">Đơn nạp gần đây</h2>
+            <a href="history.html" class="btn-copy">Tất cả</a>
+          </div>
+          <div id="recent-deposits" style="font-size:12.5px;color:var(--muted)">Đang tải...</div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    (async function () {
+      await window.TCN.initPage('deposit');
+
+      var amountInput = document.getElementById('amount-input');
+      var amtErr = document.getElementById('amt-err');
+      var chips = document.querySelectorAll('#chips .chip');
+      var sumAmt = document.getElementById('sum-amt');
+      var sumTotal = document.getElementById('sum-total');
+
+      function syncSummary() {
+        var val = parseInt(amountInput.value, 10) || 0;
+        var fmt = window.TCN.formatMoney(val);
+        sumAmt.textContent = fmt;
+        sumTotal.textContent = fmt;
+        amtErr.style.display = 'none';
+      }
+
+      chips.forEach(function (c) {
+        c.addEventListener('click', function () {
+          chips.forEach(function (x) { x.classList.remove('active'); });
+          c.classList.add('active');
+          amountInput.value = c.getAttribute('data-amt');
+          syncSummary();
+        });
+      });
+
+      amountInput.addEventListener('input', function () {
+        var v = amountInput.value;
+        chips.forEach(function (x) {
+          x.classList.toggle('active', x.getAttribute('data-amt') === v);
+        });
+        syncSummary();
+      });
+
+      syncSummary();
+
+      try {
+        var hRes = await window.TCN.api('api/history/list.php?type=deposit', { method: 'GET' });
+        var recEl = document.getElementById('recent-deposits');
+        var list = (hRes.items || []).slice(0, 3);
+        if (!list.length) {
+          recEl.textContent = 'Chưa có đơn nạp nào.';
+        } else {
+          recEl.innerHTML = '<div class="kv-list">' + list.map(function (it) {
+            var st = it.status === 'completed'
+              ? '<span class="tag ok">Thành công</span>'
+              : (it.status === 'expired' ? '<span class="tag warn">Hết hạn</span>' : (it.status === 'waiting_confirm' ? '<span class="tag">Đang đối soát</span>' : '<span class="tag warn">Chờ TT</span>'));
+            var link = it.status !== 'completed' && it.status !== 'expired'
+              ? '<a class="btn-copy" href="bank.html?order_id=' + encodeURIComponent(it.order_id) + '">Mở QR</a>'
+              : st;
+            return (
+              '<div class="kv-row">' +
+              '  <div>' +
+              '    <div style="font-weight:700;color:var(--text);font-size:13px">' + window.TCN.formatMoney(it.amount) + '</div>' +
+              '    <div style="font-size:11.5px;color:var(--muted)">' + it.order_id + ' · ' + window.TCN.formatDate(it.created_at) + '</div>' +
+              '  </div>' +
+              '  <div>' + link + '</div>' +
+              '</div>'
+            );
+          }).join('') + '</div>';
+        }
+      } catch (e) {}
+
+      document.getElementById('deposit-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var btn = document.getElementById('submit-btn');
+        var amount = parseInt(amountInput.value, 10) || 0;
+        if (amount < 10000) {
+          amtErr.textContent = 'Số tiền nạp tối thiểu là 10.000 đ.';
+          amtErr.style.display = 'block';
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Đang tạo đơn nạp...';
+        try {
+          var res = await window.TCN.api('api/deposit/create.php', {
+            method: 'POST',
+            body: JSON.stringify({ amount: amount, method: 'bank' })
+          });
+          window.location.href = res.redirect;
+        } catch (err) {
+          window.TCN.toast(err.message, 'err');
+          btn.disabled = false;
+          btn.textContent = 'Tạo mã QR & Thanh toán Bank →';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

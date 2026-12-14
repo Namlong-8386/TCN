@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Trang chủ — TOOL Công Nghệ (TCN)</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <header class="topbar" id="app-navbar"></header>
+
+  <main class="container">
+    <section class="page-head">
+      <div>
+        <h1 id="hero-title">Xin chào!</h1>
+        <p id="hero-sub">Đang kiểm tra trạng thái gói dịch vụ...</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a href="deposit.html" class="btn-primary">+ Nạp tiền</a>
+        <a href="packages.html" class="btn-secondary">Mua gói</a>
+      </div>
+    </section>
+
+    <div class="notice-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      <span>Hệ thống phân tích TCN đang hoạt động ổn định 24/7. Chọn sảnh bên dưới để kết nối công cụ.</span>
+    </div>
+
+    <div class="section-head" style="flex-wrap:wrap;margin-bottom:16px">
+      <div class="seg-tabs" id="cat-tabs">
+        <button type="button" class="seg-tab active" data-cat="all">Tất cả (6)</button>
+        <button type="button" class="seg-tab" data-cat="live">Livestream (2)</button>
+        <button type="button" class="seg-tab" data-cat="3d">Sảnh 3D (4)</button>
+      </div>
+    </div>
+
+    <section class="lobby-section" id="sec-live">
+      <div class="section-head">
+        <h2 class="section-title">
+          <span>LIVESTREAM</span>
+          <span class="tag live"><span class="live-dot"></span>Trực tiếp</span>
+        </h2>
+      </div>
+      <div class="game-grid" id="grid-livestream"></div>
+    </section>
+
+    <section class="lobby-section" id="sec-3d">
+      <div class="section-head">
+        <h2 class="section-title">
+          <span>Sảnh 3D</span>
+          <span class="tag">Game Bài &amp; Tài Xỉu</span>
+        </h2>
+      </div>
+      <div class="game-grid" id="grid-3d"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="game-modal">
+    <div class="modal">
+      <div class="section-head" style="margin-bottom:12px">
+        <h3 id="modal-title" style="font-size:17px;font-weight:800">Sảnh Game</h3>
+        <button type="button" class="btn-copy" id="modal-close">Đóng</button>
+      </div>
+      <div id="modal-body" style="font-size:13px;color:var(--muted);line-height:1.6"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    (async function () {
+      var user = await window.TCN.initPage('home');
+      document.getElementById('hero-title').textContent = 'Xin chào, ' + user.name;
+
+      var hasPkg = user.package_expires_at && new Date(user.package_expires_at).getTime() > Date.now();
+      document.getElementById('hero-sub').innerHTML = hasPkg
+        ? 'Gói đang kích hoạt: <strong style="color:var(--acc-text)">' + user.package_name + '</strong> · Hết hạn ' + window.TCN.formatDate(user.package_expires_at)
+        : 'Chưa kích hoạt gói công cụ · Nạp tiền và mua gói để mở khóa toàn bộ sảnh.';
+
+      var livestreamGames = [
+        { id: 'sexy', name: 'Sexy Baccarat', badge: 'LIVESTREAM', img: 'assets/img/sexy.png' },
+        { id: 'dg', name: 'Dream Gaming (DG)', badge: 'LIVESTREAM', img: 'assets/img/dg.png' }
+      ];
+
+      var games3d = [
+        { id: 'lc79', name: 'LC79', badge: 'SẢNH 3D', img: 'assets/img/lc79.png' },
+        { id: '68gb', name: '68GB', badge: 'SẢNH 3D', img: 'assets/img/68gb.png' },
+        { id: 'hitclub', name: 'HitClub', badge: 'SẢNH 3D', img: 'assets/img/hitclub.png' },
+        { id: 'sunwin', name: 'SunWin', badge: 'SẢNH 3D', img: 'assets/img/sunwin.png' }
+      ];
+
+      function renderGames(containerId, list) {
+        var el = document.getElementById(containerId);
+        el.innerHTML = list.map(function (g) {
+          var dot = g.badge === 'LIVESTREAM' ? '<span class="live-dot"></span>' : '';
+          return (
+            '<article class="game-card">' +
+            '  <div class="game-thumb">' +
+            '    <span class="game-badge">' + dot + g.badge + '</span>' +
+            '    <img src="' + g.img + '" alt="' + g.name + '">' +
+            '  </div>' +
+            '  <div class="game-body">' +
+            '    <button type="button" class="btn-soft" style="width:100%" data-game="' + g.name + '" data-cat="' + g.badge + '">Mở công cụ</button>' +
+            '  </div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      renderGames('grid-livestream', livestreamGames);
+      renderGames('grid-3d', games3d);
+
+      var secLive = document.getElementById('sec-live');
+      var sec3d = document.getElementById('sec-3d');
+      document.getElementById('cat-tabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('.seg-tab');
+        if (!btn) return;
+        document.querySelectorAll('#cat-tabs .seg-tab').forEach(function (x) { x.classList.remove('active'); });
+        btn.classList.add('active');
+        var cat = btn.getAttribute('data-cat');
+        secLive.style.display = (cat === 'all' || cat === 'live') ? 'block' : 'none';
+        sec3d.style.display = (cat === 'all' || cat === '3d') ? 'block' : 'none';
+      });
+
+      var modal = document.getElementById('game-modal');
+      var mTitle = document.getElementById('modal-title');
+      var mBody = document.getElementById('modal-body');
+
+      document.getElementById('modal-close').addEventListener('click', function () { modal.classList.remove('open'); });
+      modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('open'); });
+
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-game]');
+        if (!btn) return;
+        var gName = btn.getAttribute('data-game');
+        var gCat = btn.getAttribute('data-cat');
+        mTitle.textContent = gName + ' · ' + gCat;
+        if (hasPkg) {
+          mBody.innerHTML =
+            '<div class="kv-list" style="margin-bottom:14px">' +
+            '  <div class="kv-row"><span class="kv-key">Trạng thái gói</span><span class="tag ok">' + user.package_name + '</span></div>' +
+            '  <div class="kv-row"><span class="kv-key">Máy chủ</span><span class="kv-val" style="color:var(--ok)">Trực tuyến · 24ms</span></div>' +
+            '  <div class="kv-row"><span class="kv-key">Tài khoản ID</span><span class="kv-val">' + user.id + '</span></div>' +
+            '</div>' +
+            '<div class="summary-box" style="margin-bottom:0;text-align:center">' +
+            '  <div style="font-size:11.5px;color:var(--muted);font-weight:600">TÍN HIỆU ĐỒNG BỘ</div>' +
+            '  <div style="font-size:16px;font-weight:800;color:var(--acc-text)">Đã kết nối sảnh ' + gName + '</div>' +
+            '</div>';
+        } else {
+          mBody.innerHTML =
+            '<p style="margin-bottom:14px">Tài khoản <strong>' + user.name + '</strong> hiện chưa kích hoạt gói công cụ cho sảnh <strong>' + gName + '</strong>.</p>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '  <a href="packages.html" class="btn-primary" style="flex:1">Mua gói ngay</a>' +
+            '  <a href="deposit.html" class="btn-secondary" style="flex:1">Nạp tiền</a>' +
+            '</div>';
+        }
+        modal.classList.add('open');
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lịch sử giao dịch — TOOL Công Nghệ (TCN)</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <header class="topbar" id="app-navbar"></header>
+
+  <main class="container">
+    <div class="content-heading">
+      <div><span class="eyebrow">TÀI CHÍNH CỦA BẠN</span><h1>Lịch sử giao dịch</h1><p>Theo dõi các khoản nạp tiền và thanh toán gói dịch vụ.</p></div>
+      <span class="heading-mark">04 <i>/ 05</i></span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-ic green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Tổng đã nạp</div>
+          <div class="kpi-val" id="sum-dep" style="color:var(--ok)">0 đ</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-ic blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Tổng mua gói</div>
+          <div class="kpi-val" id="sum-spent">0 đ</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-ic amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Tổng giao dịch</div>
+          <div class="kpi-val" id="sum-count">0</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="section-head" style="flex-wrap:wrap">
+        <h1 class="section-title">Lịch sử giao dịch</h1>
+        <div class="seg-tabs" id="filter-tabs">
+          <button type="button" class="seg-tab active" data-type="all">Tất cả</button>
+          <button type="button" class="seg-tab" data-type="deposit">Nạp tiền</button>
+          <button type="button" class="seg-tab" data-type="package">Mua gói</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã đơn</th>
+              <th>Loại</th>
+              <th>Nội dung</th>
+              <th>Số tiền</th>
+              <th>Trạng thái</th>
+              <th>Thời gian</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="7" style="text-align:center;color:var(--muted)">Đang tải dữ liệu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tx-cards" id="history-cards">
+        <div style="text-align:center;color:var(--muted);padding:20px;font-size:13px">Đang tải dữ liệu...</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    (async function () {
+      await window.TCN.initPage('history');
+      var body = document.getElementById('history-body');
+      var cards = document.getElementById('history-cards');
+
+      function statusBadge(st) {
+        if (st === 'completed') return '<span class="tag ok">Thành công</span>';
+        if (st === 'waiting_confirm') return '<span class="tag">Đang đối soát</span>';
+        if (st === 'expired') return '<span class="tag warn">Hết hạn</span>';
+        return '<span class="tag warn">Chờ thanh toán</span>';
+      }
+
+      async function loadHistory(type) {
+        var res = await window.TCN.api('api/history/list.php?type=' + encodeURIComponent(type), {
+          method: 'GET'
+        });
+
+        if (res.summary) {
+          document.getElementById('sum-dep').textContent = window.TCN.formatMoney(res.summary.total_deposited);
+          document.getElementById('sum-spent').textContent = window.TCN.formatMoney(res.summary.total_spent);
+          document.getElementById('sum-count').textContent = String(res.summary.total_count || 0);
+        }
+
+        if (!res.items || !res.items.length) {
+          body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px">Chưa có giao dịch nào.</td></tr>';
+          cards.innerHTML = '<div style="text-align:center;color:var(--muted);padding:28px;font-size:13px">Chưa có giao dịch nào.</div>';
+          return;
+        }
+
+        body.innerHTML = res.items.map(function (it) {
+          var isDep = it.type === 'deposit';
+          var typeLabel = isDep ? '<span class="tag">Nạp tiền</span>' : '<span class="tag ok">Mua gói</span>';
+          var actionHtml = isDep && it.status !== 'completed' && it.status !== 'expired'
+            ? '<a class="btn-copy" href="bank.html?order_id=' + encodeURIComponent(it.order_id) + '">Mở QR Bank</a>'
+            : '—';
+          return (
+            '<tr>' +
+            '  <td><strong>' + (it.order_id || it.id) + '</strong></td>' +
+            '  <td>' + typeLabel + '</td>' +
+            '  <td>' + (it.description || it.title || '—') + '</td>' +
+            '  <td><strong style="color:' + (isDep ? 'var(--ok)' : 'var(--text)') + '">' + (isDep ? '+' : '-') + window.TCN.formatMoney(it.amount) + '</strong></td>' +
+            '  <td>' + statusBadge(it.status) + '</td>' +
+            '  <td>' + window.TCN.formatDate(it.created_at) + '</td>' +
+            '  <td>' + actionHtml + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        cards.innerHTML = res.items.map(function (it) {
+          var isDep = it.type === 'deposit';
+          var actionHtml = isDep && it.status !== 'completed' && it.status !== 'expired'
+            ? '<a class="btn-copy" href="bank.html?order_id=' + encodeURIComponent(it.order_id) + '">Mở QR</a>'
+            : '';
+          return (
+            '<div class="tx-card">' +
+            '  <div class="tx-card-top">' +
+            '    <strong style="font-size:13.5px">' + (it.title || (isDep ? 'Nạp tiền' : 'Mua gói')) + '</strong>' +
+            '    <strong style="color:' + (isDep ? 'var(--ok)' : 'var(--text)') + '">' + (isDep ? '+' : '-') + window.TCN.formatMoney(it.amount) + '</strong>' +
+            '  </div>' +
+            '  <div class="tx-card-mid">' + (it.description || it.order_id || '—') + '</div>' +
+            '  <div class="tx-card-bot">' +
+            '    <span>' + window.TCN.formatDate(it.created_at) + '</span>' +
+            '    <div style="display:flex;align-items:center;gap:6px">' + statusBadge(it.status) + actionHtml + '</div>' +
+            '  </div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('filter-tabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('.seg-tab');
+        if (!btn) return;
+        document.querySelectorAll('#filter-tabs .seg-tab').forEach(function (x) { x.classList.remove('active'); });
+        btn.classList.add('active');
+        loadHistory(btn.getAttribute('data-type'));
+      });
+
+      loadHistory('all');
+    })();
+  </script>
+</body>
+</html>

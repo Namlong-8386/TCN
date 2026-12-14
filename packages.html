@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mua gói dịch vụ — TOOL Công Nghệ (TCN)</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <header class="topbar" id="app-navbar"></header>
+
+  <main class="container">
+    <div class="content-heading">
+      <div><span class="eyebrow">DỊCH VỤ TCN</span><h1>Gói công cụ</h1><p>Chọn thời hạn phù hợp và quản lý quyền truy cập của bạn.</p></div>
+      <span class="heading-mark">01 <i>/ 05</i></span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-ic green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Số dư hiện tại</div>
+          <div class="kpi-val" id="kpi-balance" style="color:var(--ok)">0 đ</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-ic blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Gói đang kích hoạt</div>
+          <div class="kpi-val" id="kpi-pkg">Chưa có gói</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-ic amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Hạn sử dụng</div>
+          <div class="kpi-val" id="kpi-exp">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-bottom:14px">
+      <div>
+        <h1 style="font-size:19px;font-weight:800">Bảng giá gói công cụ TCN</h1>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:2px">Mua thêm gói sẽ tự động cộng dồn thời gian sử dụng.</p>
+      </div>
+      <a href="deposit.html" class="btn-primary">+ Nạp tiền</a>
+    </div>
+
+    <div class="pkg-grid" id="packages-grid"></div>
+  </main>
+
+  <div class="modal-backdrop" id="buy-modal">
+    <div class="modal">
+      <div class="section-head" style="margin-bottom:10px">
+        <h3 style="font-size:17px;font-weight:800">Xác nhận mua gói</h3>
+        <button type="button" class="btn-copy" id="buy-cancel">Đóng</button>
+      </div>
+      <p id="buy-desc" style="font-size:13px;color:var(--muted);margin-bottom:14px"></p>
+      <div class="summary-box">
+        <div class="summary-row"><span>Gói chọn</span><strong id="m-name">—</strong></div>
+        <div class="summary-row"><span>Giá gói</span><strong id="m-price" style="color:var(--acc-text)">0 đ</strong></div>
+        <div class="summary-row total"><span>Số dư sau mua</span><strong id="m-after">0 đ</strong></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn-primary" id="buy-confirm" style="flex:1">Xác nhận thanh toán</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    (async function () {
+      var user = await window.TCN.initPage('packages');
+      var data = await window.TCN.api('api/packages/list.php', { method: 'GET' });
+
+      function syncKpi(u) {
+        document.getElementById('kpi-balance').textContent = window.TCN.formatMoney(u.balance);
+        var hasPkg = u.package_expires_at && new Date(u.package_expires_at).getTime() > Date.now();
+        document.getElementById('kpi-pkg').textContent = hasPkg ? u.package_name : 'Chưa kích hoạt';
+        document.getElementById('kpi-exp').textContent = hasPkg ? window.TCN.formatDate(u.package_expires_at) : '—';
+      }
+      syncKpi(user);
+
+      var pkgMap = {};
+      var grid = document.getElementById('packages-grid');
+      var activePkgId = (user.package_expires_at && new Date(user.package_expires_at).getTime() > Date.now()) ? user.package : null;
+      grid.innerHTML = data.packages.map(function (p) {
+        pkgMap[p.id] = p;
+        var isOwned = activePkgId === p.id;
+        var isFeatured = p.id === 'pkg_7d' || p.id === 'pkg_vip';
+        var perDay = p.duration_days >= 3650
+          ? 'Thanh toán 1 lần · Dùng trọn đời'
+          : 'Chỉ khoảng ' + window.TCN.formatMoney(Math.round(p.price / p.duration_days)) + ' / ngày';
+
+        var feats = p.features.map(function (f) {
+          return '<li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:12.5px;color:var(--muted)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px"><path d="M20 6 9 17l-5-5"/></svg><span>' + f + '</span></li>';
+        }).join('');
+
+        return (
+          '<article class="pkg-card' + (isFeatured ? ' featured' : '') + '">' +
+          '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+          '    <div style="display:flex;gap:6px;align-items:center">' +
+          '      <span class="tag' + (isFeatured ? ' ok' : '') + '">' + p.badge + '</span>' +
+          (isOwned ? '<span class="tag ok">Đang sử dụng</span>' : '') +
+          '    </div>' +
+          '    <span style="font-size:11.5px;color:var(--muted);font-weight:700">' + (p.duration_days >= 3650 ? 'Vĩnh viễn' : p.duration_days + ' ngày') + '</span>' +
+          '  </div>' +
+          '  <div><h2 style="font-size:17px;font-weight:800">' + p.name + '</h2></div>' +
+          '  <div class="pkg-price-wrap">' +
+          '    <div class="pkg-price">' + window.TCN.formatMoney(p.price) + '</div>' +
+          '    <div class="pkg-per-day">' + perDay + '</div>' +
+          '  </div>' +
+          '  <ul style="list-style:none;flex:1">' + feats + '</ul>' +
+          '  <button type="button" class="' + (isFeatured ? 'btn-primary' : 'btn-soft') + ' buy-btn" style="width:100%" data-id="' + p.id + '">' + (isOwned ? 'Gia hạn thêm gói này' : 'Chọn gói này') + '</button>' +
+          '</article>'
+        );
+      }).join('');
+
+      var modal = document.getElementById('buy-modal');
+      var selectedPkg = null;
+
+      function closeModal() {
+        modal.classList.remove('open');
+        selectedPkg = null;
+      }
+
+      document.getElementById('buy-cancel').addEventListener('click', closeModal);
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+
+      grid.addEventListener('click', function (e) {
+        var btn = e.target.closest('.buy-btn');
+        if (!btn) return;
+        selectedPkg = pkgMap[btn.getAttribute('data-id')];
+        if (!selectedPkg) return;
+        var after = (user.balance || 0) - selectedPkg.price;
+        document.getElementById('m-name').textContent = selectedPkg.name;
+        document.getElementById('m-price').textContent = window.TCN.formatMoney(selectedPkg.price);
+        document.getElementById('m-after').textContent = after >= 0 ? window.TCN.formatMoney(after) : 'Không đủ số dư';
+        document.getElementById('m-after').style.color = after >= 0 ? 'var(--ok)' : 'var(--coral)';
+        document.getElementById('buy-desc').textContent = after >= 0
+          ? 'Xác nhận trừ số dư ví để kích hoạt ngay gói dịch vụ này.'
+          : 'Số dư của bạn chưa đủ để mua gói này. Nhấn nút bên dưới để chuyển sang trang Nạp tiền.';
+        document.getElementById('buy-confirm').textContent = after >= 0 ? 'Xác nhận thanh toán' : 'Đi đến trang Nạp tiền';
+        modal.classList.add('open');
+      });
+
+      document.getElementById('buy-confirm').addEventListener('click', async function () {
+        if (!selectedPkg) return;
+        if ((user.balance || 0) < selectedPkg.price) {
+          window.location.href = 'deposit.html';
+          return;
+        }
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Đang kích hoạt...';
+        try {
+          var res = await window.TCN.api('api/packages/buy.php', {
+            method: 'POST',
+            body: JSON.stringify({ package_id: selectedPkg.id })
+          });
+          user = res.user;
+          window.TCN.user = user;
+          window.TCN.renderNavbar('packages');
+          syncKpi(user);
+          closeModal();
+          window.TCN.toast(res.message, 'ok');
+        } catch (err) {
+          window.TCN.toast(err.message, 'err');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

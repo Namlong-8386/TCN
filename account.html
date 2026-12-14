@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tài khoản — TOOL Công Nghệ (TCN)</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <header class="topbar" id="app-navbar"></header>
+
+  <main class="container">
+    <section class="profile-banner">
+      <div class="profile-left">
+        <div class="profile-avatar" id="acc-avatar">T</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <h1 id="acc-hero-name" style="font-size:19px;font-weight:800">Tài khoản</h1>
+            <span class="tag warn" id="acc-pkg-badge">Chưa kích hoạt</span>
+          </div>
+          <div class="profile-id-chip">
+            <span>ID: <strong id="acc-id">—</strong></span>
+            <button type="button" id="copy-id" style="border:none;background:none;color:var(--acc);font-size:11.5px;font-weight:700;padding:0 2px">Sao chép</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a href="deposit.html" class="btn-primary">+ Nạp tiền</a>
+        <a href="packages.html" class="btn-secondary">Quản lý gói</a>
+      </div>
+    </section>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-ic green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Số dư khả dụng</div>
+          <div class="kpi-val" id="acc-balance" style="color:var(--ok)">0 đ</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-ic blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Gói đang dùng</div>
+          <div class="kpi-val" id="acc-pkg-name">Chưa có gói</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-ic amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Ngày tham gia</div>
+          <div class="kpi-val" id="acc-created" style="font-size:13px">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Cập nhật hồ sơ</h2>
+          <span class="tag">Thông tin</span>
+        </div>
+
+        <form id="profile-form">
+          <div class="form-group">
+            <label class="form-label" for="acc-name">Tên đăng nhập</label>
+            <div class="input-icon-wrap">
+              <svg class="ic-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
+              <input class="input" id="acc-name" type="text" required minlength="2">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="acc-email-input">Email đăng ký (Cố định)</label>
+            <div class="input-icon-wrap">
+              <svg class="ic-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <input class="input" id="acc-email-input" type="email" disabled style="background:var(--surface-2);color:var(--muted)">
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%">Lưu thay đổi</button>
+        </form>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+          <button type="button" class="btn-drawer-logout" id="acc-logout">Đăng xuất khỏi thiết bị này</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Bảo mật &amp; Mật khẩu</h2>
+          <span class="tag ok">An toàn</span>
+        </div>
+
+        <form id="password-form">
+          <div class="form-group">
+            <label class="form-label" for="cur-pass">Mật khẩu hiện tại</label>
+            <div class="input-icon-wrap">
+              <svg class="ic-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <input class="input has-toggle" id="cur-pass" type="password" placeholder="Nhập mật khẩu hiện tại" required>
+              <button type="button" class="pw-toggle" data-target="cur-pass" aria-label="Hiện/ẩn mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="new-pass">Mật khẩu mới (tối thiểu 8 ký tự)</label>
+            <div class="input-icon-wrap">
+              <svg class="ic-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <input class="input has-toggle" id="new-pass" type="password" placeholder="Nhập mật khẩu mới" minlength="8" required>
+              <button type="button" class="pw-toggle" data-target="new-pass" aria-label="Hiện/ẩn mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div class="pw-meter" id="pw-meter"><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cfm-pass">Nhập lại mật khẩu mới</label>
+            <div class="input-icon-wrap">
+              <svg class="ic-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <input class="input has-toggle" id="cfm-pass" type="password" placeholder="Xác nhận mật khẩu mới" minlength="8" required>
+              <button type="button" class="pw-toggle" data-target="cfm-pass" aria-label="Hiện/ẩn mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%">Cập nhật mật khẩu</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    (async function () {
+      var user = await window.TCN.initPage('account');
+
+      function fillUser(u) {
+        var initial = ((u.name || 'T').trim().charAt(0) || 'T').toUpperCase();
+        document.getElementById('acc-avatar').textContent = initial;
+        document.getElementById('acc-hero-name').textContent = u.name;
+        document.getElementById('acc-id').textContent = u.id;
+        document.getElementById('acc-email-input').value = u.email;
+        document.getElementById('acc-balance').textContent = window.TCN.formatMoney(u.balance);
+        document.getElementById('acc-created').textContent = window.TCN.formatDate(u.created_at);
+        document.getElementById('acc-name').value = u.name;
+
+        var badge = document.getElementById('acc-pkg-badge');
+        var pkgName = document.getElementById('acc-pkg-name');
+        if (u.package_expires_at && new Date(u.package_expires_at).getTime() > Date.now()) {
+          badge.textContent = u.package_name;
+          badge.className = 'tag ok';
+          pkgName.textContent = u.package_name;
+        } else {
+          badge.textContent = 'Chưa kích hoạt';
+          badge.className = 'tag warn';
+          pkgName.textContent = 'Chưa có gói';
+        }
+      }
+
+      fillUser(user);
+
+      document.getElementById('copy-id').addEventListener('click', function () {
+        window.TCN.copyText(user.id);
+      });
+
+      document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var inp = document.getElementById(btn.getAttribute('data-target'));
+          if (!inp) return;
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+      });
+
+      var newPass = document.getElementById('new-pass');
+      var meter = document.getElementById('pw-meter');
+      newPass.addEventListener('input', function () {
+        var v = newPass.value;
+        if (!v) { meter.removeAttribute('data-l'); return; }
+        var s = 0;
+        if (v.length >= 8) s++;
+        if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++;
+        if (/\d/.test(v)) s++;
+        if (/[^A-Za-z0-9]/.test(v)) s++;
+        if (v.length >= 12 && s < 4) s++;
+        meter.setAttribute('data-l', Math.max(1, Math.min(4, s)));
+      });
+
+      document.getElementById('acc-logout').addEventListener('click', async function () {
+        try {
+          await window.TCN.api('api/auth/logout.php', { method: 'POST', skipAuthRedirect: true });
+        } catch (e) {}
+        window.location.href = 'index.html';
+      });
+
+      document.getElementById('profile-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var name = document.getElementById('acc-name').value.trim();
+        try {
+          var res = await window.TCN.api('api/account/update.php', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'profile', name: name })
+          });
+          user = res.user;
+          window.TCN.user = user;
+          window.TCN.renderNavbar('account');
+          fillUser(user);
+          window.TCN.toast(res.message, 'ok');
+        } catch (err) {
+          window.TCN.toast(err.message, 'err');
+        }
+      });
+
+      document.getElementById('password-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var cur = document.getElementById('cur-pass').value;
+        var next = document.getElementById('new-pass').value;
+        var cfm = document.getElementById('cfm-pass').value;
+        if (next !== cfm) {
+          window.TCN.toast('Mật khẩu nhập lại không khớp.', 'err');
+          return;
+        }
+        try {
+          var res = await window.TCN.api('api/account/update.php', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'password', current_password: cur, new_password: next })
+          });
+          e.target.reset();
+          meter.removeAttribute('data-l');
+          window.TCN.toast(res.message, 'ok');
+        } catch (err) {
+          window.TCN.toast(err.message, 'err');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
